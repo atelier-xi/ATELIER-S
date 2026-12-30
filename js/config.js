@@ -9,17 +9,18 @@
 */
 window.ADS_CONFIG = {
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyAWpEfiu9YNr4jOOsvZSFacaDCKn-4zZp8",
+    authDomain: "atelier-s-db8b6.firebaseapp.com",
+    projectId: "atelier-s-db8b6",
+    storageBucket: "atelier-s-db8b6.firebasestorage.app",
+    messagingSenderId: "366377833825",
+    appId: "1:366377833825:web:8dbf00e42dc27f5819e120"
   },
   // Your GitHub Pages address, used in the invitation messages, e.g. "https://yourname.github.io/atelier-s/"
   appUrl: "https://atelier-xi.github.io/ATELIER-S/",
-  // Photo and video uploads use Firebase Storage (README, step 5). Set to false to switch uploads off.
-  uploads: true,
+  // Photo and video uploads use Firebase Storage (README, step 5), which needs the Blaze plan.
+  // Off until Storage is set up; coaches can still add video links. Change to true after step 5.
+  uploads: false,
   // Firebase web SDK version loaded from Google's CDN
   firebaseVersion: "12.11.0"
 };

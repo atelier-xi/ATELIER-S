@@ -6,9 +6,9 @@ The Atelier S app for parents, coaches and the admin team. It runs from GitHub P
 
 | Folder | What to do with it |
 | --- | --- |
-| `app/` | Upload **everything inside** to GitHub. This is the app. |
+| `index.html`, `css/`, `js/`, `img/`, `fonts/`, `demo/`, `docs/` | The app itself, live at **https://atelier-xi.github.io/ATELIER-S/** |
 | `firebase/` | Two rule files you paste into Firebase. They decide who can see what. |
-| `training/training.json` | The training programme: techniques, drills and illustrations. **Don't upload it to GitHub.** You import it once from inside the app, and only coaches and admins can open it. |
+| `training.json` (in the zip, not here) | The training programme: techniques, drills and illustrations. **Keep it off GitHub.** You import it once from inside the app, and only coaches and admins can open it. |
 
 ## Who sees what
 
@@ -29,12 +29,9 @@ Until you add your Firebase settings, the app runs in **demo mode** with sample 
 
 ---
 
-## 1. Put it on GitHub (10 minutes)
+## 1. GitHub (done)
 
-1. Create a free GitHub account if you don't have one. Click **New repository**, name it `atelier-s` and make it **Public**: GitHub Pages is free for public repositories.
-2. Click **uploading an existing file** and drag in everything that is **inside** the `app` folder, keeping its folders (`css`, `js`, `img`, `fonts`, `demo`). Click **Commit changes**.
-3. Go to **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
-4. After a minute the app is live at `https://YOUR-USERNAME.github.io/atelier-s/`, in demo mode.
+The app is published with GitHub Pages from the `main` branch at **https://atelier-xi.github.io/ATELIER-S/**. Any change committed to `main` goes live about a minute later.
 
 The repository is public, so anyone could read the app's files. That's fine: families, payments and photos are stored in Firebase, behind the sign-in and the rules. The training programme isn't in these files either.
 
@@ -42,7 +39,7 @@ The repository is public, so anyone could read the app's files. That's fine: fam
 
 1. Go to https://console.firebase.google.com and click **Create a project**. Name it `atelier-s`. You don't need Google Analytics.
 2. **Sign-in:** open *Build → Authentication → Get started* and turn on **Email/Password**.
-   Then open *Authentication → Settings → Authorized domains* and add `YOUR-USERNAME.github.io`.
+   Then open *Authentication → Settings → Authorized domains* and add `atelier-xi.github.io`.
 3. **Database:** open *Build → Firestore Database → Create database*. Pick a location in Europe, the closest to Lebanon; you can't change it later. Choose **production mode**.
 4. **Database rules:** in Firestore, open the **Rules** tab and replace what's there with the content of `firebase/firestore.rules`. Click **Publish**.
 5. **Connect the app:** open *Project settings* (the gear icon), then *Your apps*, then the **</>** button. Register an app called "Atelier S"; you don't need Firebase Hosting.
@@ -57,7 +54,7 @@ The repository is public, so anyone could read the app's files. That's fine: fam
      messagingSenderId: "123456789",
      appId: "1:123456789:web:abc123"
    },
-   appUrl: "https://YOUR-USERNAME.github.io/atelier-s/",
+   appUrl: "https://atelier-xi.github.io/ATELIER-S/",
    ```
 
    It's normal for this config to be visible: the rules protect the data, not the key.

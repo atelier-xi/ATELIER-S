@@ -17,7 +17,7 @@ window.ADS_CONFIG = {
     appId: ""
   },
   // Your GitHub Pages address, used in the invitation messages, e.g. "https://yourname.github.io/atelier-s/"
-  appUrl: "https://atelier-xi.github.io/atelier-s/",
+  appUrl: "https://atelier-xi.github.io/ATELIER-S/",
   // Photo and video uploads use Firebase Storage (README, step 5). Set to false to switch uploads off.
   uploads: true,
   // Firebase web SDK version loaded from Google's CDN

@@ -1,0 +1,123 @@
+rules_version = '2';
+
+// Atelier S: who can read and write what.
+//   admin  : everything
+//   coach  : their own skiers and lessons; can mark skills (NI, P, H, I), record level checks, close lessons, add photos and videos
+//   parent : their own family only; can request lessons, fill in gear sizes and the consent form,
+//            and see photos and videos of their own children. Parents never read the training programme.
+// Roles come from /users/{uid}, which a person can only create from an invitation (/invites/{email})
+// that an admin wrote, after verifying their email address.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return hasProfile() && me().role == 'admin'; }
+    function isCoach() { return hasProfile() && me().role == 'coach'; }
+    function isParent() { return hasProfile() && me().role == 'parent'; }
+    function myFamily() { return me().familyId; }
+    function myCoach() { return me().coachId; }
+    function onlyKeys(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function inviteFor(email) { return get(/databases/$(database)/documents/invites/$(email)).data; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/invites/$(request.auth.token.email.lower()))
+        && request.resource.data.keys().hasOnly(['email', 'name', 'role', 'familyId', 'coachId'])
+        && request.resource.data.role == inviteFor(request.auth.token.email.lower()).role
+        && request.resource.data.get('familyId', '') == inviteFor(request.auth.token.email.lower()).get('familyId', '')
+        && request.resource.data.get('coachId', '') == inviteFor(request.auth.token.email.lower()).get('coachId', '');
+      allow update, delete: if isAdmin();
+    }
+
+    match /invites/{email} {
+      allow read: if signedIn() && (request.auth.token.email.lower() == email || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if hasProfile();
+      allow write: if isAdmin();
+    }
+
+    match /coaches/{id} {
+      allow read: if hasProfile();
+      allow write: if isAdmin();
+    }
+
+    match /coachPay/{coachId} {
+      allow read: if isAdmin() || (isCoach() && myCoach() == coachId);
+      allow write: if isAdmin();
+    }
+
+    match /families/{id} {
+      allow read: if isAdmin() || isCoach() || (isParent() && myFamily() == id);
+      allow write: if isAdmin();
+    }
+
+    match /skiers/{id} {
+      allow read: if isAdmin()
+        || (isCoach() && resource.data.coachId == myCoach())
+        || (isParent() && resource.data.familyId == myFamily());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isCoach() && resource.data.coachId == myCoach()
+            && onlyKeys(['progress', 'level', 'history', 'notes', 'gear', 'updatedAt']))
+        || (isParent() && resource.data.familyId == myFamily()
+            && onlyKeys(['gear', 'consent', 'updatedAt']));
+    }
+
+    match /lessons/{id} {
+      allow read: if isAdmin()
+        || (isCoach() && resource.data.coachId == myCoach())
+        || (isParent() && resource.data.familyId == myFamily());
+      allow create: if isAdmin()
+        || (isParent()
+            && request.resource.data.familyId == myFamily()
+            && request.resource.data.status == 'requested'
+            && request.resource.data.keys().hasOnly(['familyId', 'skierIds', 'date', 'slot', 'early', 'meetingPoint', 'note', 'status', 'createdAt']));
+      allow update: if isAdmin()
+        || (isCoach() && resource.data.coachId == myCoach()
+            && onlyKeys(['status', 'theme', 'coachNote', 'nextGoal', 'doneAt'])
+            && request.resource.data.status in ['confirmed', 'done']);
+      allow delete: if isAdmin()
+        || (isParent() && resource.data.familyId == myFamily() && resource.data.status == 'requested');
+    }
+
+    match /payments/{id} {
+      allow read: if isAdmin() || (isParent() && resource.data.familyId == myFamily());
+      allow write: if isAdmin();
+    }
+
+    match /expenses/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /payouts/{id} {
+      allow read: if isAdmin() || (isCoach() && resource.data.coachId == myCoach());
+      allow write: if isAdmin();
+    }
+
+    // Photos, videos and video links. Each one lists the skiers in it, their families and their coaches.
+    match /media/{id} {
+      allow read: if isAdmin()
+        || (isCoach() && myCoach() in resource.data.coachIds)
+        || (isParent() && myFamily() in resource.data.familyIds);
+      allow create: if isAdmin()
+        || (isCoach() && myCoach() in request.resource.data.coachIds && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isCoach() && resource.data.uid == request.auth.uid);
+    }
+
+    // The training programme (techniques, drills, illustrations): coaches and admins only.
+    match /private/{doc} {
+      allow read: if isAdmin() || isCoach();
+      allow write: if isAdmin();
+    }
+  }
+}

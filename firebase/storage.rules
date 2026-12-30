@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Atelier S: photo and video files.
+// Coaches and admins upload; parents see the files through the links saved in their own family's gallery.
+// Paste this into Firebase > Storage > Rules, then Publish. Firebase asks to let these rules read the
+// database (to check the person's role): accept.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function role() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role; }
+    function staff() { return request.auth != null && role() in ['admin', 'coach']; }
+
+    match /media/{mediaId}/{file} {
+      allow read: if staff();
+      allow create: if staff()
+        && request.resource.size < 300 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType.matches('video/.*'));
+      allow delete: if staff();
+    }
+  }
+}
